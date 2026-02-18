@@ -3,44 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>My Tasks</title>
+  <title>Taskflow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="dark">
 
-  <!-- Custom title bar / drag region -->
+  <canvas id="starsCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
   <div class="titlebar">
     <div class="titlebar-drag"></div>
     <div class="titlebar-controls">
       <button id="themeToggle" title="Toggle theme">☽</button>
       <button class="win-btn minimize" id="btnMin">─</button>
       <button class="win-btn maximize" id="btnMax">□</button>
-      <button class="win-btn close" id="btnClose">✕</button>
+      <button class="win-btn close"    id="btnClose">✕</button>
     </div>
   </div>
 
   <div class="layout">
-    <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <span class="brand-icon">✦</span>
+        <span class="brand-icon">🌸</span>
         <span class="brand-name">Taskflow</span>
+      </div>
+
+      <div class="sidebar-clock">
+        <div class="clock-time" id="clockTime">00:00:00</div>
+        <div class="clock-date" id="clockDate"></div>
+      </div>
+
+      <div class="sidebar-quote">
+        <span id="quoteText"></span>
+        <span class="quote-author" id="quoteAuthor"></span>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-label">
+          <span>Progress</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
       </div>
 
       <nav class="sidebar-nav">
         <button class="nav-item active" data-filter="all">
-          <span class="nav-icon">◈</span> All Tasks
+          <span class="nav-icon">🌿</span> All Tasks
           <span class="nav-count" id="countAll">0</span>
         </button>
         <button class="nav-item" data-filter="today">
-          <span class="nav-icon">◎</span> Today
+          <span class="nav-icon">☀️</span> Today
           <span class="nav-count" id="countToday">0</span>
         </button>
         <button class="nav-item" data-filter="done">
-          <span class="nav-icon">◉</span> Completed
+          <span class="nav-icon">✨</span> Completed
           <span class="nav-count" id="countDone">0</span>
+        </button>
+        <button class="nav-item" data-filter="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
         </button>
       </nav>
 
@@ -58,8 +82,8 @@
       </div>
     </aside>
 
-    <!-- Main content -->
-    <main class="main">
+    <!-- TASK VIEW -->
+    <main class="main" id="taskView">
       <header class="main-header">
         <div class="header-left">
           <h1 id="viewTitle">All Tasks</h1>
@@ -73,8 +97,6 @@
           <button class="btn-primary" id="openAddModal">+ Add Task</button>
         </div>
       </header>
-
-      <!-- Sort/filter bar -->
       <div class="toolbar">
         <div class="sort-group">
           <label>Sort by</label>
@@ -95,13 +117,58 @@
           </select>
         </div>
       </div>
-
-      <!-- Task list -->
       <div id="taskList" class="task-list"></div>
       <div id="emptyState" class="empty-state hidden">
-        <div class="empty-icon">✦</div>
+        <div class="empty-icon">🌸</div>
         <p>No tasks here yet.</p>
         <span>Add one above to get started.</span>
+      </div>
+    </main>
+
+    <!-- DASHBOARD VIEW -->
+    <main class="main hidden" id="dashboardView">
+      <header class="main-header">
+        <div class="header-left">
+          <h1>Dashboard</h1>
+          <p class="subtitle" id="dashSubtitle"></p>
+        </div>
+      </header>
+
+      <div class="dashboard-body">
+
+        <!-- Focus Timer -->
+        <div class="focus-panel">
+          <div class="focus-bg"></div>
+          <div class="focus-content">
+            <div class="focus-label">🌿 Focus Timer</div>
+            <div class="focus-timer-display" id="focusDisplay">00:00:00</div>
+            <div class="focus-today">Today: <span id="focusTodayTotal">0h 0m</span></div>
+            <div class="focus-buttons">
+              <button class="focus-btn start" id="focusStart">▶ Start</button>
+              <button class="focus-btn stop hidden" id="focusStop">■ Stop</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Chart -->
+          <div class="dash-card">
+            <div class="dash-card-title">⏱ Hours Worked — Last 7 Days</div>
+            <canvas id="hoursChart" height="160"></canvas>
+          </div>
+
+          <!-- Calendar -->
+          <div class="dash-card">
+            <div class="dash-card-title">📅 Calendar</div>
+            <div class="calendar-header">
+              <button class="cal-nav" id="calPrev">‹</button>
+              <span class="cal-month-label" id="calMonthLabel"></span>
+              <button class="cal-nav" id="calNext">›</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+        </div>
+
       </div>
     </main>
   </div>
@@ -125,9 +192,7 @@
         <div class="form-row">
           <div class="form-group">
             <label>Category</label>
-            <select id="taskCategory">
-              <option value="">— None —</option>
-            </select>
+            <select id="taskCategory"><option value="">— None —</option></select>
           </div>
           <div class="form-group">
             <label>Priority</label>
@@ -164,7 +229,7 @@
       <div class="modal-body">
         <div class="form-group">
           <label>Category Name</label>
-          <input type="text" id="catName" placeholder="e.g. Work, Personal, Shopping…" />
+          <input type="text" id="catName" placeholder="e.g. Work, Personal…" />
         </div>
         <div class="form-group">
           <label>Color</label>
