@@ -58,9 +58,10 @@
         <button class="nav-item" data-page="habits"><span class="nav-icon">◈</span><span>Habits</span></button>
         <button class="nav-item" data-page="focus"><span class="nav-icon">◎</span><span>Focus</span></button>
         <button class="nav-item" data-page="sleep"><span class="nav-icon">🌙</span><span>Sleep</span></button>
-        <button class="nav-item" data-page="us"><span class="nav-icon">💕</span><span>Us</span></button>
+        <button class="nav-item" data-page="us"><span class="nav-icon">🤝</span><span>Us</span></button>
         <button class="nav-item" data-page="quran"><span class="nav-icon">📖</span><span>Quran</span></button>
         <button class="nav-item" data-page="ramadan"><span class="nav-icon">🌙</span><span>Ramadan</span></button>
+        <button class="nav-item" data-page="dev"><span class="nav-icon">⌨</span><span>Dev</span></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -345,12 +346,12 @@
       </div>
 
 
-      <!-- US 💕 PAGE — Shared Mood & Sleep -->
+      <!-- US PAGE — Shared Mood & Sleep -->
       <div class="page" id="page-us">
         <div class="page-header">
           <div>
-            <h1>Us 💕</h1>
-            <p class="page-subtitle">Your little shared space — mood & sleep, just between you two</p>
+            <h1>Us 🤝</h1>
+            <p class="page-subtitle">Shared space — mood, sleep & Quran progress</p>
           </div>
           <div style="display:flex;gap:8px;">
             <button class="btn-ghost" id="usRefreshBtn">↻ Refresh</button>
@@ -360,7 +361,7 @@
 
         <!-- This div shows everything, JS controls which section is visible -->
         <div id="usLoading" style="display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:60px; color:var(--text2);">
-          <div style="font-size:40px; animation:heartBeat 1.2s ease-in-out infinite;">💕</div>
+          <div style="font-size:40px; animation:heartBeat 1.2s ease-in-out infinite;">🤍</div>
           <p>Connecting…</p>
         </div>
 
@@ -376,7 +377,7 @@
                 <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">Who are you?</div>
                 <select id="usRoleSelect" style="width:100%;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);">
                   <option value="">Choose your role…</option>
-                  <option value="hers">🌸 Her (you)</option>
+                  <option value="hers">Her (you)</option>
                   <option value="his">💙 Him (your boyfriend)</option>
                 </select>
               </div>
@@ -401,13 +402,13 @@
             </div>
           </div>
 
-          <button id="usSetupSave" style="width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font-body);">Connect 💕</button>
+          <button id="usSetupSave" style="width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font-body);">Connect ✓</button>
         </div>
 
         <div id="usMain" style="display:none; flex-direction:column; gap:24px;">
           <div class="us-cards-row">
             <div class="us-card us-card-hers">
-              <div class="us-card-label">🌸 Her</div>
+              <div class="us-card-label">Her 🌙</div>
               <div class="us-mood-display">
                 <div class="us-big-emoji" id="herMoodEmoji">💭</div>
                 <div class="us-mood-name" id="herMoodLabel">No mood set</div>
@@ -419,7 +420,7 @@
               <div id="herKhatmaCount" style="font-size:11px;color:var(--text3);"></div>
             </div>
             <div class="us-heart-middle">
-              <div class="us-heart-anim">💗</div>
+              <div class="us-heart-anim">🤍</div>
               <div class="us-heart-text">together</div>
             </div>
             <div class="us-card us-card-his">
@@ -444,10 +445,10 @@
             <div style="font-size:13px;font-weight:700;color:var(--text);text-align:center;">How are you feeling right now?</div>
             <div class="mood-picker-grid" id="moodPickerGrid"></div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input type="text" id="myMoodNote" placeholder="Add a little note… 💌" maxlength="80" style="flex:1;padding:9px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);"/>
+              <input type="text" id="myMoodNote" placeholder="Add a note…" maxlength="80" style="flex:1;padding:9px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);"/>
               <button class="btn-primary" id="saveMoodNote">Save note</button>
             </div>
-            <p style="font-size:10px;color:var(--text3);text-align:center;">Your sleep from last night is shared automatically ✨</p>
+            <p style="font-size:10px;color:var(--text3);text-align:center;">Your sleep is shared automatically</p>
           </div>
         </div>
       </div>
@@ -531,7 +532,7 @@
           <div class="quran-history-card">
             <div class="quran-history-title">📜 Khatma History</div>
             <div id="quranHistoryList" class="quran-history-list">
-              <div style="font-size:11px;color:var(--text3);text-align:center;padding:16px;">No completed khatmas yet.<br/>You can do it! 🌸</div>
+              <div style="font-size:11px;color:var(--text3);text-align:center;padding:16px;">No completed khatmas yet.<br/>You can do it! ✨</div>
             </div>
           </div>
 
@@ -572,6 +573,8 @@
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input type="text" id="ramadanCity" placeholder="Your city (e.g. Marrakesh)" style="padding:7px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);width:180px;"/>
             <button class="btn-primary" id="fetchPrayerTimes" style="font-size:11px;padding:7px 14px;">🕌 Get Prayer Times</button>
+            <button class="btn-ghost" id="enableNotifBtn" style="font-size:11px;padding:7px 14px;">🔔 Enable Notifications</button>
+            <button class="btn-ghost" id="weeklyReportBtn" style="font-size:11px;padding:7px 14px;">📊 Weekly Report</button>
           </div>
         </div>
 
@@ -584,6 +587,15 @@
           <div class="prayer-card" id="pc-maghrib"><div class="prayer-name">المغرب<br/><span>Maghrib</span></div><div class="prayer-time" id="pt-maghrib">--:--</div></div>
           <div class="prayer-card" id="pc-isha"><div class="prayer-name">العشاء<br/><span>Isha</span></div><div class="prayer-time" id="pt-isha">--:--</div></div>
           <div class="prayer-card next-prayer-card" id="pc-next"><div class="prayer-name">Next Prayer</div><div class="prayer-time" id="pt-next">--:--</div><div id="pt-countdown" style="font-size:10px;color:var(--text3);margin-top:2px;"></div></div>
+        </div>
+
+        <!-- Weekly Report Panel -->
+        <div id="weeklyReportPanel" style="display:none;flex-direction:column;gap:16px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:14px;font-weight:800;color:var(--text);">📊 Your Ramadan Week</div>
+            <button onclick="document.getElementById('weeklyReportPanel').style.display='none'" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;">✕</button>
+          </div>
+          <div id="reportContent"></div>
         </div>
 
         <div class="ramadan-grid">
@@ -648,6 +660,99 @@
 
           </div>
 
+        </div>
+      </div>
+
+
+      <!-- DEV PAGE ⌨ -->
+      <div class="page" id="page-dev">
+
+        <div class="page-header">
+          <div>
+            <h1>Dev Space ⌨</h1>
+            <p class="page-subtitle">Your focused corner — think, write, save, solve</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn-ghost" id="clearDuck" style="font-size:11px;">🗑 Clear Duck</button>
+            <button class="btn-primary" id="saveNote" style="font-size:11px;">💾 Save Note</button>
+          </div>
+        </div>
+
+        <div class="dev-grid">
+
+          <!-- LEFT COL -->
+          <div class="dev-left">
+
+            <!-- Daily Intention -->
+            <div class="dev-card dev-intention-card">
+              <div class="dev-card-label">💡 Today's Intention</div>
+              <input type="text" id="intentionInput"
+                placeholder="What's the ONE thing you want to achieve today?"
+                class="dev-intention-input"/>
+              <div id="intentionSaved" class="intention-saved hidden"></div>
+            </div>
+
+            <!-- Scratchpad -->
+            <div class="dev-card dev-scratch-card">
+              <div class="dev-card-header">
+                <div class="dev-card-label">🗒 Scratchpad</div>
+                <div class="dev-scratch-hints">
+                  <span class="scratch-hint"># heading</span>
+                  <span class="scratch-hint">**bold**</span>
+                  <span class="scratch-hint">`code`</span>
+                  <span class="scratch-hint">- list</span>
+                </div>
+              </div>
+              <textarea id="scratchpad" class="dev-scratchpad"
+                placeholder="Write anything — ideas, notes, code snippets, thoughts…&#10;&#10;Saves automatically ✓"></textarea>
+              <div class="scratch-preview" id="scratchPreview"></div>
+              <div class="scratch-toggle-row">
+                <button class="scratch-toggle active" id="scratchWrite">Write</button>
+                <button class="scratch-toggle" id="scratchView">Preview</button>
+                <span class="scratch-saved" id="scratchSavedHint">saved ✓</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COL -->
+          <div class="dev-right">
+
+            <!-- Flow tracker -->
+            <div class="dev-card">
+              <div class="dev-card-label">☕ Flow State Today</div>
+              <p class="dev-card-sub">How was your deep work today?</p>
+              <div class="flow-btns" id="flowBtns">
+                <button class="flow-btn" data-flow="0">😴<span>Dead</span></button>
+                <button class="flow-btn" data-flow="1">😐<span>Meh</span></button>
+                <button class="flow-btn" data-flow="2">🙂<span>OK</span></button>
+                <button class="flow-btn" data-flow="3">💪<span>Good</span></button>
+                <button class="flow-btn" data-flow="4">🔥<span>Flow!</span></button>
+              </div>
+              <div class="flow-week" id="flowWeek"></div>
+            </div>
+
+            <!-- Rubber Duck -->
+            <div class="dev-card">
+              <div class="dev-card-label">🦆 Rubber Duck Debug</div>
+              <p class="dev-card-sub">Stuck on something? Explain it here — writing it often solves it.</p>
+              <textarea id="duckInput" class="dev-duck-input"
+                placeholder="I'm stuck on… &#10;&#10;What I tried: &#10;What I expected: &#10;What actually happened:"></textarea>
+              <div id="duckHistory" class="duck-history"></div>
+            </div>
+
+            <!-- Link saver -->
+            <div class="dev-card">
+              <div class="dev-card-label">🔗 Links</div>
+              <div class="link-add-row">
+                <input type="url" id="linkUrl" class="dev-input" placeholder="https://…"/>
+                <input type="text" id="linkNote" class="dev-input" placeholder="Note (optional)"/>
+                <button class="btn-primary" id="addLink" style="font-size:11px;padding:7px 12px;flex-shrink:0;">+ Save</button>
+              </div>
+              <div id="linksList" class="links-list"></div>
+            </div>
+
+          </div>
         </div>
       </div>
 

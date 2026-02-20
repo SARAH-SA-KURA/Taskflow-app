@@ -37,7 +37,7 @@ const HABIT_COLORS = ['#f472b6','#fb923c','#facc15','#4ade80','#34d399','#60a5fa
 
 const GREETINGS = {
   morning:   ['Good morning ✨', 'Rise and shine 🌅', 'Morning, superstar ☀️'],
-  afternoon: ['Good afternoon 🌸', 'Keep it up! 💪', 'Afternoon energy 🌿'],
+  afternoon: ['Good afternoon ✨', 'Keep it up! 💪', 'Afternoon energy 🌿'],
   evening:   ['Good evening 🌙', 'Wind down well 💫', 'Evening, you did great ⭐'],
 };
 
@@ -309,26 +309,45 @@ document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
 });
 
 function navigateTo(page) {
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  // Reset Us page elements when leaving
-  if (page !== 'us') {
-    const s = document.getElementById('usSetup');
-    const m = document.getElementById('usMain');
-    const l = document.getElementById('usLoading');
-    if (s) s.style.display = 'none';
-    if (m) m.style.display = 'none';
-    if (l) l.style.display = 'none';
+  // Fade out current page
+  const currentPage = document.querySelector('.page.active');
+  if (currentPage) {
+    currentPage.style.opacity = '0';
+    currentPage.style.transform = 'translateY(-6px)';
+    currentPage.style.transition = 'opacity 0.15s ease, transform 0.15s ease';
   }
-  const btn = document.querySelector(`.nav-item[data-page="${page}"]`);
-  const pg  = document.getElementById(`page-${page}`);
-  if (btn) btn.classList.add('active');
-  if (pg)  pg.classList.add('active');
-  if (page === 'dashboard') { updateDashboard(); setTimeout(() => { drawFocusChart(); drawSleepChartDash(); drawHabitChart(); renderCalendar(); }, 60); }
-  if (page === 'sleep') { renderSleepLog(); updateSleepStats(); setTimeout(() => drawSleepChartFull(), 60); }
-  if (page === 'us') { renderUsPage(); }
-  if (page === 'quran') { renderQuranPage(); }
-  if (page === 'ramadan') { renderRamadanPage(); }
+
+  setTimeout(() => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => {
+      p.classList.remove('active');
+      p.style.opacity = '';
+      p.style.transform = '';
+      p.style.transition = '';
+    });
+
+    // Reset Us page elements when leaving
+    if (page !== 'us') {
+      const s = document.getElementById('usSetup');
+      const m = document.getElementById('usMain');
+      const l = document.getElementById('usLoading');
+      if (s) s.style.display = 'none';
+      if (m) m.style.display = 'none';
+      if (l) l.style.display = 'none';
+    }
+
+    const btn = document.querySelector(`.nav-item[data-page="${page}"]`);
+    const pg  = document.getElementById(`page-${page}`);
+    if (btn) btn.classList.add('active');
+    if (pg)  pg.classList.add('active');
+
+    if (page === 'dashboard') { updateDashboard(); setTimeout(() => { drawFocusChart(); drawSleepChartDash(); drawHabitChart(); renderCalendar(); }, 60); }
+    if (page === 'sleep') { renderSleepLog(); updateSleepStats(); setTimeout(() => drawSleepChartFull(), 60); }
+    if (page === 'us') { renderUsPage(); }
+    if (page === 'quran') { renderQuranPage(); }
+    if (page === 'ramadan') { renderRamadanPage(); }
+  if (page === 'dev') { renderDevPage(); }
+  }, currentPage ? 150 : 0);
 }
 
 // ── Dashboard ──
@@ -1159,7 +1178,7 @@ function renderUsMoods(data, role) {
   const his  = data.his  || {};
 
   // Her card
-  document.getElementById('herMoodEmoji').textContent  = hers.mood  || '💭';
+  document.getElementById('herMoodEmoji').textContent  = hers.mood  || '—';
   document.getElementById('herMoodLabel').textContent  = hers.moodLabel || 'No mood set';
   document.getElementById('herNote').textContent       = hers.note  || '';
   document.getElementById('herSleep').textContent      = hers.sleep ? `${hers.sleep}h sleep` : '—';
@@ -1171,7 +1190,7 @@ function renderUsMoods(data, role) {
   if (herKEl && hers.khatmaCount) herKEl.textContent = `🌙 ${hers.khatmaCount} khatma${hers.khatmaCount>1?'s':''}`;
 
   // His card
-  document.getElementById('hisMoodEmoji').textContent  = his.mood  || '💭';
+  document.getElementById('hisMoodEmoji').textContent  = his.mood  || '—';
   document.getElementById('hisMoodLabel').textContent  = his.moodLabel || 'No mood set';
   document.getElementById('hisNote').textContent       = his.note  || '';
   document.getElementById('hisSleep').textContent      = his.sleep ? `${his.sleep}h sleep` : '—';
@@ -1220,7 +1239,7 @@ async function selectMood(m, data, role) {
 
   const ok = await saveUsData(data);
   if (ok) {
-    showToast(`${m.emoji} Mood shared!`, 'success');
+    showToast(`${m.emoji} Mood updated`, 'success');
     renderUsMoods(data, role);
   } else {
     showToast('Could not save. Check connection.', 'error');
@@ -1254,7 +1273,7 @@ document.getElementById('usSetupSave').addEventListener('click', async () => {
     binId = await createUsBin(key);
     if (!binId) {
       showToast('Could not create bin. Check your API key.', 'error');
-      btn.disabled = false; btn.textContent = 'Connect 💕';
+      btn.disabled = false; btn.textContent = 'Connect ✓';
       return;
     }
     showToast(`Bin created! Share ID: ${binId}`, 'success');
@@ -1264,7 +1283,7 @@ document.getElementById('usSetupSave').addEventListener('click', async () => {
   localStorage.setItem('usBinKey', key);
   localStorage.setItem('myRole', role);
 
-  btn.disabled = false; btn.textContent = 'Connect 💕';
+  btn.disabled = false; btn.textContent = 'Connect ✓';
   renderUsPage();
 });
 
@@ -1286,7 +1305,7 @@ document.getElementById('saveMoodNote').addEventListener('click', async () => {
   data[role].note = note;
   data[role].updatedAt = new Date().toISOString();
   await saveUsData(data);
-  showToast('💌 Note saved!', 'success');
+  showToast('Note saved ✓', 'success');
   renderUsMoods(data, role);
 });
 
@@ -1471,7 +1490,7 @@ async function shareKhatmaToUs() {
     data[role].khatmaDate  = new Date().toISOString();
     data[role].quranPct    = Math.round((quranData.checked.length / 114) * 100);
     await saveUsData(data);
-    showToast('🌙 Khatma shared with him! 💕', 'success');
+    showToast('🌙 Khatma shared!', 'success');
   } catch(e) {}
 }
 
@@ -1543,27 +1562,189 @@ document.querySelectorAll('.quran-filter-btn').forEach(btn => {
 // ══════════════════════════════════════════════════════════
 
 const MORNING_ADHKAR = [
-  { ar: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", meaning: "أعوذ بالله من الشيطان — ابدأ يومك بالاستعاذة", count: 1 },
-  { ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", meaning: "ابدأ كل شيء باسم الله", count: 1 },
-  { ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ", meaning: "أصبحنا وأصبح الملك لله والحمد لله", count: 1 },
-  { ar: "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا", meaning: "بك أصبحنا وبك أمسينا وبك نحيا ونموت", count: 1 },
-  { ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", meaning: "سبحان الله وبحمده — ١٠٠ مرة تمحو الخطايا", count: 3 },
-  { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ", meaning: "لا إله إلا الله وحده — ١٠ مرات", count: 3 },
-  { ar: "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا", meaning: "رضيت بالله رباً — ٣ مرات", count: 3 },
-  { ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ", meaning: "سيد الاستغفار — أفضل الاستغفار", count: 1 },
-  { ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي", meaning: "اللهم عافني في بدني وفي سمعي وبصري", count: 3 },
-  { ar: "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ", meaning: "حسبي الله — ٧ مرات تكفيك من كل شيء", count: 7 },
+  {
+    ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    meaning: "أصبحنا وأصبح الملك لله — ذكر الصباح الجامع لتوحيد الله وتمجيده",
+    source: "رواه أبو داود", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+    meaning: "كل أمرنا بيد الله — نحيا ونموت بإذنه وإليه المرجع",
+    source: "رواه الترمذي", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+    meaning: "سيِّد الاستغفار — أفضل الاستغفار على الإطلاق. من قاله صباحاً موقناً به فمات دخل الجنة",
+    source: "رواه البخاري", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+    meaning: "إشهاد الله والملائكة على التوحيد — من قالها أعتقه الله من النار",
+    source: "رواه أبو داود", count: 4
+  },
+  {
+    ar: "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+    meaning: "شكر الله على نعمة الصباح — من قالها أدّى شكر يومه",
+    source: "رواه أبو داود", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ",
+    meaning: "طلب العافية في البدن والسمع والبصر — نعمة لا يعرف قدرها إلا من فقدها",
+    source: "رواه أبو داود", count: 3
+  },
+  {
+    ar: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ",
+    meaning: "الاستعاذة من الكفر والفقر وعذاب القبر — ثلاثة من أعظم البلايا",
+    source: "رواه أبو داود", count: 3
+  },
+  {
+    ar: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا وَرَسُولًا",
+    meaning: "من قالها ثلاثاً كان حقاً على الله أن يُرضيه يوم القيامة",
+    source: "رواه أبو داود", count: 3
+  },
+  {
+    ar: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+    meaning: "التوكل على الحي القيوم — لا تكلني إلى نفسي ولا إلى أحد سواك",
+    source: "رواه الحاكم", count: 1
+  },
+  {
+    ar: "أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+    meaning: "الثبات على الفطرة والإسلام والتبرؤ من الشرك",
+    source: "رواه أحمد", count: 1
+  },
+  {
+    ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    meaning: "من قالها مئة مرة حُطَّت خطاياه وإن كانت مثل زبد البحر",
+    source: "رواه البخاري ومسلم", count: 100
+  },
+  {
+    ar: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    meaning: "من قالها عشر مرات صباحاً كتب الله له مئة حسنة ومُحيت عنه مئة سيئة",
+    source: "رواه البخاري ومسلم", count: 10
+  },
+  {
+    ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    meaning: "من قالها ثلاثاً صباحاً وثلاثاً مساءً لم يضره شيء",
+    source: "رواه أبو داود والترمذي", count: 3
+  },
+  {
+    ar: "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+    meaning: "من قالها سبع مرات كفاه الله ما أهمه من أمر الدنيا والآخرة",
+    source: "رواه أبو داود", count: 7
+  },
+  {
+    ar: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+    meaning: "من صلى عليّ صلاةً واحدة صلى الله عليه بها عشراً — فضل عظيم",
+    source: "رواه مسلم", count: 10
+  },
+  {
+    ar: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعِلْمَ النَّافِعَ، وَالرِّزْقَ الطَّيِّبَ، وَالْعَمَلَ الْمُتَقَبَّلَ",
+    meaning: "سؤال الله العلم النافع والرزق الحلال والعمل الصالح المقبول",
+    source: "رواه ابن ماجه", count: 1
+  },
+  {
+    ar: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    meaning: "الاستعاذة بكلمات الله التامات من كل شر — من قالها ثلاثاً لم يضره حُمَة تلك الليلة",
+    source: "رواه مسلم", count: 3
+  },
+  {
+    ar: "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ، فَتْحَهُ وَنَصْرَهُ وَنُورَهُ وَبَرَكَتَهُ وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ",
+    meaning: "سؤال الله خير اليوم كله — فتحه ونصره ونوره وبركته وهداه",
+    source: "رواه أبو داود", count: 1
+  },
+  {
+    ar: "آيَةُ الْكُرْسِيِّ: اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...",
+    meaning: "من قرأ آية الكرسي حين يصبح أُجيرَ من الجن حتى يمسي — من أعظم الأذكار",
+    source: "رواه النسائي", count: 1
+  },
+  {
+    ar: "قُلْ هُوَ اللَّهُ أَحَدٌ — سورة الإخلاص | قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ — سورة الفلق | قُلْ أَعُوذُ بِرَبِّ النَّاسِ — سورة الناس",
+    meaning: "قراءة المعوذتين مع الإخلاص ثلاثاً تكفيك من كل شيء",
+    source: "رواه أبو داود والترمذي", count: 3
+  },
 ];
 
 const EVENING_ADHKAR = [
-  { ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ", meaning: "أمسينا وأمسى الملك لله والحمد لله", count: 1 },
-  { ar: "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا", meaning: "بك أمسينا وبك أصبحنا وإليك النشور", count: 1 },
-  { ar: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ", meaning: "أعوذ بكلمات الله التامات من شر ما خلق — ٣ مرات", count: 3 },
-  { ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ", meaning: "بسم الله الذي لا يضر — ٣ مرات أمان من كل شيء", count: 3 },
-  { ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", meaning: "سبحان الله وبحمده — ١٠٠ مرة", count: 3 },
-  { ar: "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ", meaning: "اللهم إني أمسيت أشهدك وأشهد حملة عرشك — ٤ مرات", count: 4 },
-  { ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي", meaning: "اللهم عافني في بدني وسمعي وبصري — ٣ مرات", count: 3 },
-  { ar: "اللَّهُمَّ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ", meaning: "اللهم فاطر السماوات والأرض أنت وليي في الدنيا والآخرة", count: 1 },
+  {
+    ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    meaning: "أمسينا وأمسى الملك لله — ذكر المساء الجامع لتوحيد الله وتمجيده",
+    source: "رواه أبو داود", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+    meaning: "كل أمرنا بيد الله — حياتنا وموتنا وإليه المصير",
+    source: "رواه الترمذي", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+    meaning: "سيِّد الاستغفار مساءً — من قاله مساءً موقناً به فمات من ليلته دخل الجنة",
+    source: "رواه البخاري", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+    meaning: "إشهاد الله والملائكة على التوحيد مساءً — من قالها أعتقه الله من النار",
+    source: "رواه أبو داود", count: 4
+  },
+  {
+    ar: "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+    meaning: "شكر الله على نعمة المساء — من قالها أدّى شكر ليلته",
+    source: "رواه أبو داود", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ",
+    meaning: "طلب العافية في البدن والسمع والبصر — اللهم احفظنا",
+    source: "رواه أبو داود", count: 3
+  },
+  {
+    ar: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ",
+    meaning: "الاستعاذة من الكفر والفقر وعذاب القبر",
+    source: "رواه أبو داود", count: 3
+  },
+  {
+    ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    meaning: "من قالها مئة مرة حُطَّت خطاياه وإن كانت مثل زبد البحر",
+    source: "رواه البخاري ومسلم", count: 100
+  },
+  {
+    ar: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    meaning: "الاستعاذة من كل شر — حماية الليل كله بإذن الله",
+    source: "رواه مسلم", count: 3
+  },
+  {
+    ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    meaning: "من قالها ثلاثاً مساءً لم يضره شيء حتى يصبح — أمان تام بإذن الله",
+    source: "رواه أبو داود والترمذي", count: 3
+  },
+  {
+    ar: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي",
+    meaning: "سؤال العفو والعافية — ما سُئل الله شيئاً أفضل من العافية",
+    source: "رواه أبو داود وابن ماجه", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَشَرِّ الشَّيْطَانِ وَشِرْكِهِ",
+    meaning: "الاستعاذة من شر النفس والشيطان — اللهم احفظنا من كل شر",
+    source: "رواه أبو داود والترمذي", count: 1
+  },
+  {
+    ar: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+    meaning: "من صلى عليّ صلاةً واحدة صلى الله عليه بها عشراً",
+    source: "رواه مسلم", count: 10
+  },
+  {
+    ar: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+    meaning: "أفضل دعاء في رمضان — خصوصاً في العشر الأواخر وليلة القدر",
+    source: "رواه الترمذي وابن ماجه", count: 3
+  },
+  {
+    ar: "آيَةُ الْكُرْسِيِّ: اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...",
+    meaning: "من قرأ آية الكرسي حين يمسي أُجيرَ من الجن حتى يصبح",
+    source: "رواه النسائي", count: 1
+  },
+  {
+    ar: "قُلْ هُوَ اللَّهُ أَحَدٌ — سورة الإخلاص | قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ — سورة الفلق | قُلْ أَعُوذُ بِرَبِّ النَّاسِ — سورة الناس",
+    meaning: "قراءة المعوذتين مع الإخلاص ثلاثاً — تكفيك من كل شيء",
+    source: "رواه أبو داود والترمذي", count: 3
+  },
 ];
 
 // Last 10 nights (odd nights of Ramadan: 21,23,25,27,29)
@@ -1689,6 +1870,7 @@ function renderAdhkar(period) {
         <div class="adhkar-arabic">${a.ar}</div>
         <div class="adhkar-meaning">${a.meaning}</div>
         ${a.count > 1 ? `<div class="adhkar-count">× ${a.count}</div>` : ''}
+        ${a.source ? `<div class="adhkar-source">${a.source}</div>` : ''}
       </div>
     </div>
   `).join('');
@@ -1708,7 +1890,7 @@ function renderAdhkar(period) {
       // Celebrate completing all
       const src = p === 'morning' ? MORNING_ADHKAR : EVENING_ADHKAR;
       if (arr.length === src.length) {
-        showToast(p === 'morning' ? '🌅 أتممتِ أذكار الصباح! بارك الله فيك' : '🌆 أتممتِ أذكار المساء! ما شاء الله', 'success');
+        showToast(p === 'morning' ? '🌅 أذكار الصباح مكتملة — بارك الله فيك' : '🌆 أذكار المساء مكتملة — ما شاء الله', 'success');
         launchConfetti();
       }
     });
@@ -1817,7 +1999,7 @@ function addGoodDeed() {
   saveRamadanData();
   input.value = '';
   renderDeedsList();
-  showToast('💚 تقبل الله منك!', 'success');
+  showToast('تقبل الله منك 🤲', 'success');
 }
 
 function renderDeedsList() {
@@ -1848,6 +2030,482 @@ function renderDeedsList() {
       saveRamadanData();
       renderDeedsList();
     });
+  });
+}
+
+
+
+// ══════════════════════════════════════════════
+// 🔔 PRAYER TIME NOTIFICATIONS
+// ══════════════════════════════════════════════
+
+let notifPermission = false;
+let scheduledNotifs = [];
+
+async function requestNotifPermission() {
+  if (!('Notification' in window)) return false;
+  if (Notification.permission === 'granted') { notifPermission = true; return true; }
+  if (Notification.permission !== 'denied') {
+    const p = await Notification.requestPermission();
+    notifPermission = p === 'granted';
+    return notifPermission;
+  }
+  return false;
+}
+
+function scheduleAllPrayerNotifs(timings) {
+  // Clear old scheduled notifs
+  scheduledNotifs.forEach(t => clearTimeout(t));
+  scheduledNotifs = [];
+
+  const prayers = [
+    { key: 'Fajr',    ar: 'الفجر',   emoji: '🌅' },
+    { key: 'Dhuhr',   ar: 'الظهر',   emoji: '☀️' },
+    { key: 'Asr',     ar: 'العصر',   emoji: '🌤' },
+    { key: 'Maghrib', ar: 'المغرب',  emoji: '🌇' },
+    { key: 'Isha',    ar: 'العشاء',  emoji: '🌙' },
+  ];
+
+  const now = new Date();
+  prayers.forEach(p => {
+    if (!timings[p.key]) return;
+    const [h, m] = timings[p.key].split(':').map(Number);
+    const prayerTime = new Date();
+    prayerTime.setHours(h, m, 0, 0);
+
+    // Schedule 10 min before
+    const tenBefore = new Date(prayerTime.getTime() - 10 * 60 * 1000);
+    const msUntil10 = tenBefore - now;
+    if (msUntil10 > 0) {
+      const t = setTimeout(() => {
+        new Notification(`${p.emoji} ${p.ar} في ١٠ دقائق`, {
+          body: `حان وقت التهيؤ لصلاة ${p.ar} — استعدي للصلاة 🤲`,
+          icon: '',
+          silent: false,
+        });
+      }, msUntil10);
+      scheduledNotifs.push(t);
+    }
+
+    // At prayer time
+    const msUntil = prayerTime - now;
+    if (msUntil > 0) {
+      const t = setTimeout(() => {
+        new Notification(`${p.emoji} حان وقت ${p.ar}`, {
+          body: `الصلاة خير من النوم — حان وقت الصلاة 🤲`,
+          icon: '',
+          silent: false,
+        });
+      }, msUntil);
+      scheduledNotifs.push(t);
+    }
+  });
+
+  // Suhoor warning (30 min before Fajr)
+  if (timings.Fajr) {
+    const [h, m] = timings.Fajr.split(':').map(Number);
+    const fajrTime = new Date();
+    fajrTime.setHours(h, m, 0, 0);
+    const suhoorWarn = new Date(fajrTime.getTime() - 30 * 60 * 1000);
+    const msSuhoor = suhoorWarn - now;
+    if (msSuhoor > 0) {
+      const t = setTimeout(() => {
+        new Notification('🌙 السحور — ٣٠ دقيقة', {
+          body: 'تسحّري قبل الفجر — السحور بركة وسنة النبي ﷺ',
+          silent: false,
+        });
+      }, msSuhoor);
+      scheduledNotifs.push(t);
+    }
+  }
+}
+
+// Enable notifications button in ramadan page
+document.getElementById('enableNotifBtn').addEventListener('click', async () => {
+  const granted = await requestNotifPermission();
+  if (granted) {
+    const btn = document.getElementById('enableNotifBtn');
+    btn.textContent = '🔔 Notifications ON ✓';
+    btn.style.background = 'rgba(52,211,153,0.15)';
+    btn.style.borderColor = 'rgba(52,211,153,0.4)';
+    btn.style.color = '#34d399';
+    showToast('🔔 Prayer notifications enabled!', 'success');
+    if (ramadanData.prayerTimes && ramadanData.prayerTimes.Fajr) {
+      scheduleAllPrayerNotifs(ramadanData.prayerTimes);
+    }
+  } else {
+    showToast('Notifications blocked. Allow in system settings.', 'error');
+  }
+});
+
+// ══════════════════════════════════════════════
+// 📊 WEEKLY RAMADAN REPORT
+// ══════════════════════════════════════════════
+
+document.getElementById('weeklyReportBtn').addEventListener('click', showWeeklyReport);
+
+function showWeeklyReport() {
+  const report = document.getElementById('weeklyReportPanel');
+  report.style.display = report.style.display === 'flex' ? 'none' : 'flex';
+  if (report.style.display === 'flex') buildWeeklyReport();
+}
+
+function buildWeeklyReport() {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push(d.toISOString().slice(0,10));
+  }
+
+  // Adhkar stats
+  let morningDone = 0, eveningDone = 0;
+  days.forEach(day => {
+    const ad = ramadanData.adhkarDone[day];
+    if (ad) {
+      morningDone += (ad.morning || []).length;
+      eveningDone += (ad.evening || []).length;
+    }
+  });
+
+  // Good deeds
+  let totalDeeds = 0;
+  days.forEach(day => { totalDeeds += (ramadanData.deeds[day] || []).length; });
+
+  // Quran pages
+  let totalPages = 0;
+  days.forEach(day => {
+    totalPages += (JSON.parse(localStorage.getItem('quranData') || '{}').pagesLog || {})[day] || 0;
+  });
+
+  // Quran surahs
+  const quranChecked = JSON.parse(localStorage.getItem('quranData') || '{"checked":[]}').checked || [];
+
+  // Hifz
+  const hifzCount = (ramadanData.hifz || []).length;
+
+  // Qadr nights done
+  let qadrFilled = 0;
+  QADR_NIGHTS.forEach(n => {
+    const night = ramadanData.qadrNights[n] || {};
+    if (night.salah || night.quran || night.dua || night.tahajjud) qadrFilled++;
+  });
+
+  const morningTotal = MORNING_ADHKAR.length * 7;
+  const eveningTotal = EVENING_ADHKAR.length * 7;
+
+  document.getElementById('reportContent').innerHTML = `
+    <div class="report-section">
+      <div class="report-title">📅 Week of ${new Date(days[0]).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${new Date(days[6]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+    </div>
+
+    <div class="report-grid">
+      <div class="report-stat">
+        <div class="report-stat-icon">🌅</div>
+        <div class="report-stat-val">${morningDone}</div>
+        <div class="report-stat-lbl">Morning adhkar<br/><span style="font-size:9px;color:var(--text3);">of ${morningTotal} possible</span></div>
+        <div class="report-bar-wrap"><div class="report-bar" style="width:${Math.min(100,Math.round(morningDone/morningTotal*100))}%;background:linear-gradient(90deg,#f472b6,#c084fc)"></div></div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-icon">🌆</div>
+        <div class="report-stat-val">${eveningDone}</div>
+        <div class="report-stat-lbl">Evening adhkar<br/><span style="font-size:9px;color:var(--text3);">of ${eveningTotal} possible</span></div>
+        <div class="report-bar-wrap"><div class="report-bar" style="width:${Math.min(100,Math.round(eveningDone/eveningTotal*100))}%;background:linear-gradient(90deg,#a78bfa,#818cf8)"></div></div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-icon">💚</div>
+        <div class="report-stat-val">${totalDeeds}</div>
+        <div class="report-stat-lbl">Good deeds<br/><span style="font-size:9px;color:var(--text3);">logged this week</span></div>
+        <div class="report-bar-wrap"><div class="report-bar" style="width:${Math.min(100,totalDeeds*10)}%;background:linear-gradient(90deg,#34d399,#10b981)"></div></div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-icon">📖</div>
+        <div class="report-stat-val">${totalPages}</div>
+        <div class="report-stat-lbl">Quran pages<br/><span style="font-size:9px;color:var(--text3);">read this week</span></div>
+        <div class="report-bar-wrap"><div class="report-bar" style="width:${Math.min(100,Math.round(totalPages/20*100))}%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-icon">✅</div>
+        <div class="report-stat-val">${quranChecked.length}</div>
+        <div class="report-stat-lbl">Surahs read<br/><span style="font-size:9px;color:var(--text3);">in khatma</span></div>
+        <div class="report-bar-wrap"><div class="report-bar" style="width:${Math.round(quranChecked.length/114*100)}%;background:linear-gradient(90deg,#f472b6,#34d399)"></div></div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-icon">🧠</div>
+        <div class="report-stat-val">${hifzCount}</div>
+        <div class="report-stat-lbl">Surahs memorized<br/><span style="font-size:9px;color:var(--text3);">total حفظ</span></div>
+        <div class="report-bar-wrap"><div class="report-bar" style="width:${Math.round(hifzCount/24*100)}%;background:linear-gradient(90deg,#fb923c,#f59e0b)"></div></div>
+      </div>
+      <div class="report-stat">
+        <div class="report-stat-icon">✨</div>
+        <div class="report-stat-val">${qadrFilled}/10</div>
+        <div class="report-stat-lbl">Last 10 nights<br/><span style="font-size:9px;color:var(--text3);">with ibadah logged</span></div>
+        <div class="report-bar-wrap"><div class="report-bar" style="width:${qadrFilled*10}%;background:linear-gradient(90deg,#fbbf24,#f472b6)"></div></div>
+      </div>
+    </div>
+
+    <div class="report-message">
+      ${getReportMessage(morningDone, morningTotal, eveningDone, eveningTotal, totalDeeds, totalPages)}
+    </div>
+  `;
+}
+
+function getReportMessage(md, mt, ed, et, deeds, pages) {
+  const pct = Math.round(((md+ed)/(mt+et))*100);
+  if (pct >= 80) return `<div style="font-family:var(--font-arabic);direction:rtl;font-size:16px;color:var(--accent);">ما شاء الله تبارك الله 🌸</div><div style="font-size:12px;color:var(--text2);margin-top:6px;">أسبوع مبارك جداً — بارك الله فيكِ وتقبل منكِ 🤲</div>`;
+  if (pct >= 50) return `<div style="font-family:var(--font-arabic);direction:rtl;font-size:16px;color:var(--accent);">أحسنتِ 💕</div><div style="font-size:12px;color:var(--text2);margin-top:6px;">أسبوع جميل — تذكري أن الله يحب العمل الدائم وإن قلّ 🌱</div>`;
+  return `<div style="font-family:var(--font-arabic);direction:rtl;font-size:16px;color:var(--accent);">لا تيأسي 🌙</div><div style="font-size:12px;color:var(--text2);margin-top:6px;">كل يوم فرصة جديدة — ابدئي الأسبوع القادم بنية جديدة 💪</div>`;
+}
+
+
+
+// ══════════════════════════════════════════════════════════
+// ⌨ DEV SPACE PAGE
+// ══════════════════════════════════════════════════════════
+
+let devData = JSON.parse(localStorage.getItem('devData') || JSON.stringify({
+  intention: {},    // { "2026-03-01": "finish the auth module" }
+  scratchpad: '',
+  flow: {},         // { "2026-03-01": 3 }
+  ducks: [],        // [{ text, date, solved }]
+  links: [],        // [{ url, note, date }]
+}));
+
+function saveDevData() { localStorage.setItem('devData', JSON.stringify(devData)); }
+
+// ── Simple markdown renderer ──
+function renderMarkdown(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,  '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,   '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,    '<em>$1</em>')
+    .replace(/`([^`]+)`/g,    '<code>$1</code>')
+    .replace(/^- (.+)$/gm,    '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+    .replace(/\n/g, '<br/>');
+}
+
+function renderDevPage() {
+  const today = todayStr();
+
+  // ── Intention ──
+  const intentEl = document.getElementById('intentionInput');
+  const savedEl  = document.getElementById('intentionSaved');
+  if (intentEl) {
+    intentEl.value = devData.intention[today] || '';
+    if (devData.intention[today]) {
+      savedEl.classList.remove('hidden');
+      savedEl.textContent = '✓ ' + devData.intention[today];
+    }
+    intentEl.oninput = () => {
+      devData.intention[today] = intentEl.value;
+      saveDevData();
+      if (intentEl.value) {
+        savedEl.classList.remove('hidden');
+        savedEl.textContent = '✓ ' + intentEl.value;
+      } else {
+        savedEl.classList.add('hidden');
+      }
+    };
+  }
+
+  // ── Scratchpad ──
+  const scratch = document.getElementById('scratchpad');
+  const preview = document.getElementById('scratchPreview');
+  const savedHint = document.getElementById('scratchSavedHint');
+  const writeBtn = document.getElementById('scratchWrite');
+  const viewBtn  = document.getElementById('scratchView');
+
+  if (scratch) {
+    scratch.value = devData.scratchpad || '';
+    let saveTimer;
+    scratch.oninput = () => {
+      if (savedHint) savedHint.textContent = 'saving…';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        devData.scratchpad = scratch.value;
+        saveDevData();
+        if (savedHint) savedHint.textContent = 'saved ✓';
+      }, 600);
+    };
+  }
+
+  if (writeBtn) {
+    writeBtn.onclick = () => {
+      writeBtn.classList.add('active');
+      viewBtn.classList.remove('active');
+      scratch.style.display = 'block';
+      preview.style.display = 'none';
+    };
+  }
+  if (viewBtn) {
+    viewBtn.onclick = () => {
+      viewBtn.classList.add('active');
+      writeBtn.classList.remove('active');
+      scratch.style.display = 'none';
+      preview.style.display = 'block';
+      preview.innerHTML = renderMarkdown(scratch.value || '*Nothing written yet…*');
+    };
+  }
+
+  // ── Save note button ──
+  document.getElementById('saveNote').onclick = () => {
+    devData.scratchpad = scratch.value;
+    saveDevData();
+    showToast('Note saved ✓', 'success');
+  };
+
+  // ── Clear duck button ──
+  document.getElementById('clearDuck').onclick = () => {
+    const duck = document.getElementById('duckInput');
+    if (duck && duck.value.trim()) {
+      devData.ducks.unshift({
+        text: duck.value.trim(),
+        date: new Date().toLocaleString('en-US', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}),
+        solved: false,
+      });
+      saveDevData();
+      duck.value = '';
+      renderDuckHistory();
+      showToast('🦆 Logged! Sometimes writing it IS the solution.', 'success');
+    } else {
+      duck.value = '';
+    }
+  };
+
+  // ── Flow tracker ──
+  renderFlowBtns();
+  renderFlowWeek();
+
+  // ── Duck history ──
+  renderDuckHistory();
+
+  // ── Links ──
+  renderLinks();
+
+  // ── Add link ──
+  document.getElementById('addLink').onclick = addLink;
+  document.getElementById('linkUrl').onkeydown = e => { if (e.key === 'Enter') addLink(); };
+}
+
+// ── Flow ──
+function renderFlowBtns() {
+  const today = todayStr();
+  const current = devData.flow[today];
+  document.querySelectorAll('.flow-btn').forEach(btn => {
+    const val = parseInt(btn.dataset.flow);
+    btn.classList.toggle('active', val === current);
+    btn.onclick = () => {
+      devData.flow[today] = val;
+      saveDevData();
+      renderFlowBtns();
+      renderFlowWeek();
+      const labels = ['😴 Rest up tonight', '😐 Tomorrow will be better', '🙂 Solid day!', '💪 Great work!', '🔥 You were on fire!'];
+      showToast(labels[val], 'success');
+    };
+  });
+}
+
+function renderFlowWeek() {
+  const weekEl = document.getElementById('flowWeek');
+  if (!weekEl) return;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push(d.toISOString().slice(0,10));
+  }
+  const icons = ['😴','😐','🙂','💪','🔥'];
+  const labels = ['S','M','T','W','T','F','S'];
+  weekEl.innerHTML = days.map((day, i) => {
+    const val = devData.flow[day];
+    const dow = new Date(day).getDay();
+    return `<div class="flow-day">
+      <div class="flow-day-icon">${val !== undefined ? icons[val] : '·'}</div>
+      <div class="flow-day-label">${labels[dow]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Duck History ──
+function renderDuckHistory() {
+  const el = document.getElementById('duckHistory');
+  if (!el || !devData.ducks.length) {
+    if (el) el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = devData.ducks.slice(0, 5).map((d, i) => `
+    <div class="duck-item ${d.solved ? 'solved' : ''}">
+      <div class="duck-item-text">${escHtml(d.text.slice(0, 120))}${d.text.length > 120 ? '…' : ''}</div>
+      <div class="duck-item-meta">
+        <span class="duck-date">${d.date}</span>
+        <button class="duck-solve ${d.solved ? 'solved' : ''}" data-i="${i}">${d.solved ? '✓ Solved' : 'Mark solved'}</button>
+        <button class="duck-del" data-i="${i}">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.duck-solve').forEach(btn => {
+    btn.onclick = () => {
+      devData.ducks[parseInt(btn.dataset.i)].solved = !devData.ducks[parseInt(btn.dataset.i)].solved;
+      saveDevData(); renderDuckHistory();
+    };
+  });
+  el.querySelectorAll('.duck-del').forEach(btn => {
+    btn.onclick = () => {
+      devData.ducks.splice(parseInt(btn.dataset.i), 1);
+      saveDevData(); renderDuckHistory();
+    };
+  });
+}
+
+// ── Links ──
+function addLink() {
+  const urlEl  = document.getElementById('linkUrl');
+  const noteEl = document.getElementById('linkNote');
+  const url = urlEl.value.trim();
+  if (!url) return;
+  const display = url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+  devData.links.unshift({
+    url, note: noteEl.value.trim(),
+    display,
+    date: new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'}),
+  });
+  saveDevData();
+  urlEl.value = ''; noteEl.value = '';
+  renderLinks();
+  showToast('🔗 Link saved', 'success');
+}
+
+function renderLinks() {
+  const el = document.getElementById('linksList');
+  if (!el) return;
+  if (!devData.links.length) {
+    el.innerHTML = '<div class="links-empty">No saved links yet. Paste a URL above ↑</div>';
+    return;
+  }
+  el.innerHTML = devData.links.map((l, i) => `
+    <div class="link-item">
+      <a href="${escHtml(l.url)}" class="link-url" target="_blank">🔗 ${escHtml(l.display)}</a>
+      ${l.note ? `<span class="link-note">${escHtml(l.note)}</span>` : ''}
+      <span class="link-date">${l.date}</span>
+      <button class="link-del" data-i="${i}">✕</button>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.link-del').forEach(btn => {
+    btn.onclick = () => {
+      devData.links.splice(parseInt(btn.dataset.i), 1);
+      saveDevData(); renderLinks();
+    };
+  });
+
+  el.querySelectorAll('.link-url').forEach(a => {
+    a.onclick = e => {
+      e.preventDefault();
+      require('electron').shell.openExternal(a.href);
+    };
   });
 }
 

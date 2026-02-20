@@ -21,10 +21,7 @@ function createWindow() {
 
   win.loadFile(path.join(__dirname, 'index.html'));
 
-  win.once('ready-to-show', () => {
-    win.show();
-  });
-
+  win.once('ready-to-show', () => { win.show(); });
   win.on('closed', () => { win = null; });
 }
 
