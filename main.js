@@ -1,28 +1,35 @@
-const { app, BrowserWindow, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 
+let win;
+
 function createWindow() {
-  const win = new BrowserWindow({
-    width: 1100,
-    height: 760,
-    minWidth: 700,
-    minHeight: 500,
-    titleBarStyle: 'hiddenInset',
+  win = new BrowserWindow({
+    width: 1280,
+    height: 820,
+    minWidth: 960,
+    minHeight: 640,
     frame: false,
+    backgroundColor: '#141218',
+    show: false,
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
+      webSecurity: false,
     },
-    icon: path.join(__dirname, 'assets', 'icon.png'),
-    backgroundColor: '#1a1a2e',
   });
 
-  win.loadFile('index.html');
+  win.loadFile(path.join(__dirname, 'index.html'));
+
+  win.once('ready-to-show', () => {
+    win.show();
+  });
+
+  win.on('closed', () => { win = null; });
 }
 
 app.whenReady().then(() => {
   createWindow();
-
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -31,3 +38,7 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
+
+ipcMain.on('win-close',    () => { if (win) win.close(); });
+ipcMain.on('win-minimize', () => { if (win) win.minimize(); });
+ipcMain.on('win-maximize', () => { if (win) { if (win.isMaximized()) win.unmaximize(); else win.maximize(); } });

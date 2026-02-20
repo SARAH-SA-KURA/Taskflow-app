@@ -1,216 +1,679 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Taskflow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
 </head>
-<body class="dark">
+<body>
 
-  <canvas id="starsCanvas"></canvas>
   <canvas id="confettiCanvas"></canvas>
 
-  <div class="titlebar">
-    <div class="titlebar-drag"></div>
-    <div class="titlebar-controls">
-      <button id="themeToggle" title="Toggle theme">☽</button>
-      <button class="win-btn minimize" id="btnMin">─</button>
-      <button class="win-btn maximize" id="btnMax">□</button>
-      <button class="win-btn close"    id="btnClose">✕</button>
+  <!-- Command Palette -->
+  <div id="cmdPalette" class="cmd-overlay hidden">
+    <div class="cmd-box">
+      <div class="cmd-search-wrap">
+        <span class="cmd-icon">⌕</span>
+        <input type="text" id="cmdInput" placeholder="Type a command or search…"/>
+        <span class="cmd-esc">ESC</span>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
     </div>
   </div>
 
-  <div class="layout">
+  <!-- Calendar Popup -->
+  <div id="calPopup" class="cal-popup hidden">
+    <div class="cal-popup-header">
+      <span id="calPopupDate"></span>
+      <button id="calPopupClose">✕</button>
+    </div>
+    <div id="calPopupContent" class="cal-popup-content"></div>
+  </div>
+
+  <!-- Titlebar -->
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Taskflow</span>
+    </div>
+    <div class="titlebar-drag"></div>
+    <div class="titlebar-dua" id="titlebarDua"></div>
+    <div class="titlebar-controls">
+      <button id="btnMin"   class="win-btn minimize">─</button>
+      <button id="btnMax"   class="win-btn maximize">□</button>
+      <button id="btnClose" class="win-btn close">✕</button>
+    </div>
+  </div>
+
+  <div class="app-layout">
+
+    <!-- Sidebar -->
     <aside class="sidebar">
-      <div class="brand">
-        <span class="brand-icon">🌸</span>
-        <span class="brand-name">Taskflow</span>
-      </div>
-
-      <div class="sidebar-clock">
-        <div class="clock-time" id="clockTime">00:00:00</div>
-        <div class="clock-date" id="clockDate"></div>
-      </div>
-
-      <div class="sidebar-quote">
-        <span id="quoteText"></span>
-        <span class="quote-author" id="quoteAuthor"></span>
-      </div>
-
-      <div class="sidebar-progress">
-        <div class="progress-label">
-          <span>Progress</span>
-          <span id="progressPct">0%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
-
       <nav class="sidebar-nav">
-        <button class="nav-item active" data-filter="all">
-          <span class="nav-icon">🌿</span> All Tasks
-          <span class="nav-count" id="countAll">0</span>
-        </button>
-        <button class="nav-item" data-filter="today">
-          <span class="nav-icon">☀️</span> Today
-          <span class="nav-count" id="countToday">0</span>
-        </button>
-        <button class="nav-item" data-filter="done">
-          <span class="nav-icon">✨</span> Completed
-          <span class="nav-count" id="countDone">0</span>
-        </button>
-        <button class="nav-item" data-filter="dashboard">
-          <span class="nav-icon">📊</span> Dashboard
-        </button>
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⊞</span><span>Dashboard</span></button>
+        <button class="nav-item" data-page="tasks"><span class="nav-icon">✓</span><span>Tasks</span></button>
+        <button class="nav-item" data-page="habits"><span class="nav-icon">◈</span><span>Habits</span></button>
+        <button class="nav-item" data-page="focus"><span class="nav-icon">◎</span><span>Focus</span></button>
+        <button class="nav-item" data-page="sleep"><span class="nav-icon">🌙</span><span>Sleep</span></button>
+        <button class="nav-item" data-page="us"><span class="nav-icon">💕</span><span>Us</span></button>
+        <button class="nav-item" data-page="quran"><span class="nav-icon">📖</span><span>Quran</span></button>
+        <button class="nav-item" data-page="ramadan"><span class="nav-icon">🌙</span><span>Ramadan</span></button>
       </nav>
 
-      <div class="sidebar-section">
-        <div class="section-label">Categories</div>
-        <div id="categoryList" class="category-list"></div>
-        <button class="add-category-btn" id="addCategoryBtn">+ New Category</button>
-      </div>
+      <div class="sidebar-bottom">
+        <!-- Clock -->
+        <div class="sidebar-clock">
+          <div class="clock-time" id="clockTime">00:00</div>
+          <div class="clock-date" id="clockDate"></div>
+        </div>
 
-      <div class="sidebar-section priorities-legend">
-        <div class="section-label">Priority</div>
-        <div class="priority-item"><span class="dot p-high"></span> High</div>
-        <div class="priority-item"><span class="dot p-medium"></span> Medium</div>
-        <div class="priority-item"><span class="dot p-low"></span> Low</div>
+        <!-- Islamic Widget -->
+        <div class="islamic-widget">
+          <div class="islamic-name-row">
+            <span class="allah-name-arabic" id="allahNameArabic">الرَّحْمَٰنُ</span>
+            <span class="allah-name-meaning" id="allahNameMeaning">The Most Gracious</span>
+          </div>
+          <div class="ayah-box">
+            <div class="ayah-arabic" id="ayahArabic"></div>
+            <div class="ayah-meaning" id="ayahTranslation"></div>
+            <div class="ayah-ref" id="ayahRef"></div>
+          </div>
+          <button class="ayah-next-btn" id="ayahNext">Next Ayah ›</button>
+        </div>
+
+        <!-- Quote -->
+        <div class="sidebar-quote">
+          <span id="quoteText"></span>
+          <span class="quote-author" id="quoteAuthor"></span>
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="cmdTrigger" class="sidebar-action-btn">⌘ <span>Ctrl+K</span></button>
+          <button id="openSettings" class="sidebar-action-btn">⚙</button>
+        </div>
       </div>
     </aside>
 
-    <!-- TASK VIEW -->
-    <main class="main" id="taskView">
-      <header class="main-header">
-        <div class="header-left">
-          <h1 id="viewTitle">All Tasks</h1>
-          <p id="viewSubtitle" class="subtitle"></p>
-        </div>
-        <div class="header-right">
-          <div class="search-wrap">
-            <span class="search-icon">⌕</span>
-            <input type="text" id="searchInput" placeholder="Search tasks…" />
+    <!-- Pages -->
+    <div class="page-container">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+
+        <!-- Live greeting banner -->
+        <div class="dash-greeting-banner">
+          <div class="dash-greeting-left">
+            <h1 id="dashGreeting">Good morning ✨</h1>
+            <p class="dash-date" id="dashDate"></p>
           </div>
-          <button class="btn-primary" id="openAddModal">+ Add Task</button>
+          <div class="dash-greeting-right" style="display:flex;align-items:center;gap:12px;">
+            <div id="iftarCountdown" class="iftar-countdown"></div>
+          </div>
         </div>
-      </header>
-      <div class="toolbar">
-        <div class="sort-group">
-          <label>Sort by</label>
-          <select id="sortSelect">
-            <option value="created">Date Created</option>
-            <option value="due">Due Date</option>
-            <option value="priority">Priority</option>
-            <option value="alpha">Alphabetical</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label>Priority</label>
-          <select id="filterPriority">
-            <option value="all">All</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
-        </div>
-      </div>
-      <div id="taskList" class="task-list"></div>
-      <div id="emptyState" class="empty-state hidden">
-        <div class="empty-icon">🌸</div>
-        <p>No tasks here yet.</p>
-        <span>Add one above to get started.</span>
-      </div>
-    </main>
 
-    <!-- DASHBOARD VIEW -->
-    <main class="main hidden" id="dashboardView">
-      <header class="main-header">
-        <div class="header-left">
-          <h1>Dashboard</h1>
-          <p class="subtitle" id="dashSubtitle"></p>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Tasks Done</div><div class="stat-value" id="statTasksDone">0</div><div class="stat-sub" id="statTasksPending">0 pending</div></div>
+          <div class="stat-card"><div class="stat-label">Habits Today</div><div class="stat-value" id="statHabitsToday">0/0</div><div class="stat-sub" id="statHabitsPct">0% complete</div></div>
+          <div class="stat-card"><div class="stat-label">Focus Today</div><div class="stat-value" id="statFocusToday">0h 0m</div><div class="stat-sub" id="statFocusWeek">this week: 0h</div></div>
+          <div class="stat-card accent"><div class="stat-label">🔥 Streak</div><div class="stat-value" id="statStreak">0</div><div class="stat-sub">days in a row</div></div>
         </div>
-      </header>
 
-      <div class="dashboard-body">
+        <!-- Dashboard grid — 3 columns: charts + calendar compact -->
+        <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr 1.1fr; grid-template-rows: auto auto;">
 
-        <!-- Focus Timer -->
-        <div class="focus-panel">
-          <div class="focus-bg"></div>
-          <div class="focus-content">
-            <div class="focus-label">🌿 Focus Timer</div>
-            <div class="focus-timer-display" id="focusDisplay">00:00:00</div>
-            <div class="focus-today">Today: <span id="focusTodayTotal">0h 0m</span></div>
-            <div class="focus-buttons">
-              <button class="focus-btn start" id="focusStart">▶ Start</button>
-              <button class="focus-btn stop hidden" id="focusStop">■ Stop</button>
+          <!-- Water Tracker -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title">💧 Water</div>
+            </div>
+            <div class="water-tracker">
+              <div class="water-glasses" id="waterGlasses"></div>
+              <div class="water-info">
+                <span id="waterCount">0</span> / <span id="waterTarget">8</span> glasses
+              </div>
+              <div class="water-buttons">
+                <button class="btn-water-add" id="waterAdd">+ Glass</button>
+                <button class="btn-water-remove" id="waterRemove">−</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="dashboard-grid">
-          <!-- Chart -->
+          <!-- Focus Chart -->
           <div class="dash-card">
-            <div class="dash-card-title">⏱ Hours Worked — Last 7 Days</div>
-            <canvas id="hoursChart" height="160"></canvas>
+            <div class="dash-card-header"><div class="dash-card-title">⏱ Focus — 7 days</div></div>
+            <canvas id="focusChart" height="110"></canvas>
           </div>
 
-          <!-- Calendar -->
-          <div class="dash-card">
-            <div class="dash-card-title">📅 Calendar</div>
-            <div class="calendar-header">
-              <button class="cal-nav" id="calPrev">‹</button>
-              <span class="cal-month-label" id="calMonthLabel"></span>
-              <button class="cal-nav" id="calNext">›</button>
+          <!-- Calendar — compact, spans 2 rows -->
+          <div class="dash-card" style="grid-row: span 2;">
+            <div class="dash-card-header">
+              <div class="dash-card-title">📅 Calendar</div>
+              <div class="cal-nav-group">
+                <button class="cal-nav" id="calPrev">‹</button>
+                <span class="cal-month-label" id="calMonthLabel"></span>
+                <button class="cal-nav" id="calNext">›</button>
+              </div>
             </div>
             <div class="calendar-grid" id="calendarGrid"></div>
           </div>
-        </div>
 
-      </div>
-    </main>
-  </div>
-
-  <!-- Add / Edit Task Modal -->
-  <div id="modal" class="modal-overlay hidden">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="modalTitle">New Task</h2>
-        <button class="modal-close" id="closeModal">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label>Task Title *</label>
-          <input type="text" id="taskTitle" placeholder="What needs to be done?" />
-        </div>
-        <div class="form-group">
-          <label>Notes</label>
-          <textarea id="taskNotes" placeholder="Add any extra details…" rows="3"></textarea>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Category</label>
-            <select id="taskCategory"><option value="">— None —</option></select>
+          <!-- Sleep Chart -->
+          <div class="dash-card">
+            <div class="dash-card-header"><div class="dash-card-title">🌙 Sleep — 7 days</div></div>
+            <canvas id="sleepChart" height="110"></canvas>
           </div>
-          <div class="form-group">
-            <label>Priority</label>
-            <select id="taskPriority">
-              <option value="low">Low</option>
-              <option value="medium" selected>Medium</option>
-              <option value="high">High</option>
+
+          <!-- Habit Chart -->
+          <div class="dash-card">
+            <div class="dash-card-header"><div class="dash-card-title">◈ Habits — 7 days</div></div>
+            <canvas id="habitChart" height="110"></canvas>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TASKS -->
+      <div class="page" id="page-tasks">
+        <div class="page-header">
+          <div><h1>Tasks</h1><p class="page-subtitle" id="tasksSubtitle"></p></div>
+          <div class="header-actions">
+            <div class="search-wrap">
+              <span class="search-icon">⌕</span>
+              <input type="text" id="searchInput" placeholder="Search tasks…"/>
+            </div>
+            <button class="btn-primary" id="openAddModal">+ New Task</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label>Sort</label>
+            <select id="sortSelect">
+              <option value="created">Date Created</option>
+              <option value="due">Due Date</option>
+              <option value="priority">Priority</option>
+              <option value="alpha">A–Z</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>Due Date</label>
-            <input type="date" id="taskDueDate" />
+          <div class="toolbar-group">
+            <label>Priority</label>
+            <select id="filterPriority">
+              <option value="all">All</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="task-tabs">
+            <button class="task-tab active" data-filter="all">All</button>
+            <button class="task-tab" data-filter="today">Today</button>
+            <button class="task-tab" data-filter="recurring">Recurring</button>
+            <button class="task-tab" data-filter="done">Done</button>
           </div>
         </div>
-        <div class="form-group">
-          <label>Tags (comma separated)</label>
-          <input type="text" id="taskTags" placeholder="e.g. work, urgent, ideas" />
+        <div id="taskList" class="task-list"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">—</div>
+          <p>No tasks here.</p>
+          <span>Press Ctrl+K or click "+ New Task"</span>
         </div>
+      </div>
+
+      <!-- HABITS -->
+      <div class="page" id="page-habits">
+        <div class="page-header">
+          <div><h1>Habits</h1><p class="page-subtitle">Build consistency, one day at a time</p></div>
+          <button class="btn-primary" id="openHabitModal">+ New Habit</button>
+        </div>
+        <div class="habits-page-scroll">
+          <div class="habits-today-section">
+            <div class="section-title">Today</div>
+            <div id="habitList" class="habit-list"></div>
+            <div id="habitEmpty" class="empty-state hidden">
+              <div class="empty-icon">◈</div>
+              <p>No habits yet.</p>
+              <span>Add your first habit above.</span>
+            </div>
+          </div>
+          <div class="habits-progress-section">
+            <div class="section-title">All Time Progress</div>
+            <div id="habitAllList" class="habit-all-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOCUS — Beautiful ambient timer -->
+      <div class="page focus-page" id="page-focus">
+
+        <!-- Ambient background layers -->
+        <div class="focus-ambient-bg">
+          <div class="focus-mesh"></div>
+          <div class="focus-glow-ring fgr1"></div>
+          <div class="focus-glow-ring fgr2"></div>
+          <div class="focus-glow-ring fgr3"></div>
+          <div class="focus-particles">
+            <div class="fp fp1"></div><div class="fp fp2"></div>
+            <div class="fp fp3"></div><div class="fp fp4"></div>
+            <div class="fp fp5"></div><div class="fp fp6"></div>
+            <div class="fp fp7"></div><div class="fp fp8"></div>
+          </div>
+        </div>
+
+        <div class="focus-content-wrap">
+          <!-- Main timer -->
+          <div class="focus-main-card">
+            <div class="focus-label-top">Deep Work Session</div>
+
+            <!-- Session name -->
+            <input
+              type="text"
+              class="focus-session-label"
+              id="focusSessionLabel"
+              placeholder="What are you working on?"
+            />
+
+            <!-- Ring timer -->
+            <div class="focus-ring-wrap" id="focusRingWrap">
+              <div class="focus-inner-glow"></div>
+              <svg class="focus-ring" viewBox="0 0 200 200">
+                <defs>
+                  <!-- Dark mode: cyan/indigo/emerald -->
+                  <linearGradient id="focusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="50%" stop-color="#818cf8"/>
+                    <stop offset="100%" stop-color="#34d399"/>
+                  </linearGradient>
+                  <!-- Light mode: pink/purple/teal -->
+                  <linearGradient id="focusGradLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ec4899"/>
+                    <stop offset="50%" stop-color="#a855f7"/>
+                    <stop offset="100%" stop-color="#2dd4bf"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg"   cx="100" cy="100" r="85"/>
+                <circle class="ring-fill" id="focusRingFill" cx="100" cy="100" r="85"/>
+              </svg>
+              <div class="focus-center">
+                <div class="focus-display" id="focusDisplay">00:00:00</div>
+                <div class="focus-status"  id="focusStatus">Ready to focus</div>
+              </div>
+            </div>
+
+            <div class="focus-actions">
+              <button class="focus-btn start" id="focusStart">▶ Start</button>
+              <div class="focus-btns-row hidden" id="focusBtnsRow">
+                <button class="focus-btn pause" id="focusPause">⏸ Pause</button>
+                <button class="focus-btn stop" id="focusStop">■ End & Save</button>
+              </div>
+            </div>
+
+            <div class="focus-today-stat">Today: <span id="focusTodayTotal">0h 0m</span></div>
+          </div>
+
+          <!-- Week history -->
+          <div class="focus-history-card">
+            <div class="focus-history-title">This Week</div>
+            <div id="focusWeekList" class="focus-week-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLEEP -->
+      <div class="page" id="page-sleep">
+        <div class="page-header">
+          <div><h1>Sleep</h1><p class="page-subtitle">Track your rest for better performance</p></div>
+          <button class="btn-primary" id="openSleepModal">+ Log Sleep</button>
+        </div>
+
+        <div class="sleep-stats-row">
+          <div class="stat-card"><div class="stat-label">Last Night</div><div class="stat-value" id="sleepLastNight">—</div><div class="stat-sub">hours</div></div>
+          <div class="stat-card"><div class="stat-label">7-Day Average</div><div class="stat-value" id="sleepAvg">—</div><div class="stat-sub">hours/night</div></div>
+          <div class="stat-card accent"><div class="stat-label">Quality</div><div class="stat-value" id="sleepQuality">—</div><div class="stat-sub">based on average</div></div>
+        </div>
+
+        <div class="dash-card" style="margin-bottom:16px">
+          <div class="dash-card-header"><div class="dash-card-title">Sleep Hours — Last 14 Days</div></div>
+          <canvas id="sleepChartFull" height="160"></canvas>
+        </div>
+
+        <div class="sleep-log-section">
+          <div class="section-title">Sleep Log</div>
+          <div id="sleepLogList" class="sleep-log-list"></div>
+        </div>
+      </div>
+
+
+      <!-- US 💕 PAGE — Shared Mood & Sleep -->
+      <div class="page" id="page-us">
+        <div class="page-header">
+          <div>
+            <h1>Us 💕</h1>
+            <p class="page-subtitle">Your little shared space — mood & sleep, just between you two</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-ghost" id="usRefreshBtn">↻ Refresh</button>
+            <button class="btn-ghost" id="usResetBtn" style="font-size:11px;">⚙ Reconnect</button>
+          </div>
+        </div>
+
+        <!-- This div shows everything, JS controls which section is visible -->
+        <div id="usLoading" style="display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:60px; color:var(--text2);">
+          <div style="font-size:40px; animation:heartBeat 1.2s ease-in-out infinite;">💕</div>
+          <p>Connecting…</p>
+        </div>
+
+        <div id="usSetup" style="display:none; flex-direction:column; align-items:center; gap:20px; background:var(--bg2); border:1px solid var(--border); border-radius:20px; padding:36px; max-width:520px; margin:0 auto; width:100%;">
+          <div style="font-size:48px; animation:heartBeat 2s ease-in-out infinite;">💌</div>
+          <h2 style="font-size:18px; font-weight:700; color:var(--text);">Connect with your person</h2>
+          <p style="font-size:12px; color:var(--text2); text-align:center; line-height:1.6;">You need a free <strong style="color:var(--accent);">jsonbin.io</strong> account. Sign up free → go to API Keys → copy your Master Key.</p>
+
+          <div style="display:flex; flex-direction:column; gap:16px; width:100%;">
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <span style="width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+              <div style="flex:1;">
+                <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">Who are you?</div>
+                <select id="usRoleSelect" style="width:100%;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);">
+                  <option value="">Choose your role…</option>
+                  <option value="hers">🌸 Her (you)</option>
+                  <option value="his">💙 Him (your boyfriend)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <span style="width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+              <div style="flex:1;">
+                <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">Your jsonbin.io Master Key</div>
+                <input type="password" id="usBinKeyInput" placeholder="$2a$10$…" style="width:100%;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);"/>
+                <div style="font-size:10px;color:var(--text3);margin-top:4px;">Both of you use the same Master Key</div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <span style="width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+              <div style="flex:1;">
+                <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">Bin ID <span style="font-weight:400;color:var(--text3);">(leave empty if you are first)</span></div>
+                <input type="text" id="usBinIdInput" placeholder="Paste the Bin ID your partner shared with you…" style="width:100%;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);"/>
+                <div style="font-size:10px;color:var(--text3);margin-top:4px;">First person clicks Connect and gets a Bin ID → share it with the other</div>
+              </div>
+            </div>
+          </div>
+
+          <button id="usSetupSave" style="width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font-body);">Connect 💕</button>
+        </div>
+
+        <div id="usMain" style="display:none; flex-direction:column; gap:24px;">
+          <div class="us-cards-row">
+            <div class="us-card us-card-hers">
+              <div class="us-card-label">🌸 Her</div>
+              <div class="us-mood-display">
+                <div class="us-big-emoji" id="herMoodEmoji">💭</div>
+                <div class="us-mood-name" id="herMoodLabel">No mood set</div>
+              </div>
+              <div class="us-sleep-badge" id="herSleep">— sleep</div>
+              <div class="us-note" id="herNote"></div>
+              <div class="us-updated" id="herUpdated">Not updated yet</div>
+              <div id="herQuranPct" style="font-size:11px;color:var(--pink);font-weight:600;"></div>
+              <div id="herKhatmaCount" style="font-size:11px;color:var(--text3);"></div>
+            </div>
+            <div class="us-heart-middle">
+              <div class="us-heart-anim">💗</div>
+              <div class="us-heart-text">together</div>
+            </div>
+            <div class="us-card us-card-his">
+              <div class="us-card-label">💙 Him</div>
+              <div class="us-mood-display">
+                <div class="us-big-emoji" id="hisMoodEmoji">💭</div>
+                <div class="us-mood-name" id="hisMoodLabel">No mood set</div>
+              </div>
+              <div class="us-sleep-badge" id="hisSleep">— sleep</div>
+              <div class="us-note" id="hisNote"></div>
+              <div class="us-updated" id="hisUpdated">Not updated yet</div>
+              <div id="hisQuranPct" style="font-size:11px;color:#38bdf8;font-weight:600;"></div>
+              <div id="hisKhatmaCount" style="font-size:11px;color:var(--text3);"></div>
+            </div>
+          </div>
+
+          <div class="us-edit-section">
+            <button class="btn-primary" id="editMyMoodBtn">✏ Update my mood</button>
+          </div>
+
+          <div id="moodEditPanel" style="display:none; flex-direction:column; gap:16px; background:var(--bg2); border:1px solid var(--border); border-radius:20px; padding:24px;">
+            <div style="font-size:13px;font-weight:700;color:var(--text);text-align:center;">How are you feeling right now?</div>
+            <div class="mood-picker-grid" id="moodPickerGrid"></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" id="myMoodNote" placeholder="Add a little note… 💌" maxlength="80" style="flex:1;padding:9px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);"/>
+              <button class="btn-primary" id="saveMoodNote">Save note</button>
+            </div>
+            <p style="font-size:10px;color:var(--text3);text-align:center;">Your sleep from last night is shared automatically ✨</p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- QURAN KHATMA PAGE -->
+      <div class="page" id="page-quran">
+
+        <div class="page-header">
+          <div>
+            <h1 style="font-family:var(--font-arabic);font-size:22px;">القرآن الكريم 🌙</h1>
+            <p class="page-subtitle">Track your Khatma — may Allah accept it from you 🤲</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn-ghost" id="quranResetKhatma" style="font-size:11px;">✦ New Khatma</button>
+            <button class="btn-primary" id="quranSaveGoal" style="font-size:11px;">Save Goal</button>
+          </div>
+        </div>
+
+        <!-- Top row: ring + stats + goal -->
+        <div class="quran-top-row">
+
+          <!-- Progress ring -->
+          <div class="quran-ring-card">
+            <svg class="quran-progress-ring" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="quranGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f472b6"/>
+                  <stop offset="50%" stop-color="#c4b5fd"/>
+                  <stop offset="100%" stop-color="#34d399"/>
+                </linearGradient>
+              </defs>
+              <circle class="qring-bg" cx="100" cy="100" r="85"/>
+              <circle class="qring-fill" id="quranRingFill" cx="100" cy="100" r="85"/>
+            </svg>
+            <div class="quran-ring-inner">
+              <div class="quran-pct" id="quranPct">0%</div>
+              <div class="quran-pct-label">of Quran</div>
+              <div class="quran-surahs-done" id="quranSurahsDone">0 / 114</div>
+            </div>
+          </div>
+
+          <!-- Stats + daily goal -->
+          <div class="quran-stats-col">
+            <div class="quran-stat-card">
+              <div class="quran-stat-icon">📅</div>
+              <div>
+                <div class="quran-stat-val" id="quranPagesGoal">—</div>
+                <div class="quran-stat-lbl">pages / day goal</div>
+              </div>
+            </div>
+            <div class="quran-stat-card">
+              <div class="quran-stat-icon">✅</div>
+              <div>
+                <div class="quran-stat-val" id="quranPagesToday">0</div>
+                <div class="quran-stat-lbl">pages today</div>
+              </div>
+            </div>
+            <div class="quran-stat-card">
+              <div class="quran-stat-icon">🏆</div>
+              <div>
+                <div class="quran-stat-val" id="quranKhatmaCount">0</div>
+                <div class="quran-stat-lbl">khatmas completed</div>
+              </div>
+            </div>
+            <div class="quran-goal-row">
+              <input type="number" id="quranGoalInput" class="quran-goal-input" placeholder="pages/day" min="1" max="604"/>
+              <div class="quran-goal-bar-wrap">
+                <div class="quran-goal-bar" id="quranGoalBar" style="width:0%"></div>
+              </div>
+            </div>
+            <!-- Today pages log -->
+            <div class="quran-today-row">
+              <span style="font-size:11px;color:var(--text2);">Log pages read today:</span>
+              <input type="number" id="quranPagesInput" class="quran-goal-input" placeholder="e.g. 5" min="1" max="604" style="width:70px;"/>
+              <button class="btn-primary" id="quranLogPages" style="font-size:11px;padding:6px 12px;">+ Log</button>
+            </div>
+          </div>
+
+          <!-- Khatma history -->
+          <div class="quran-history-card">
+            <div class="quran-history-title">📜 Khatma History</div>
+            <div id="quranHistoryList" class="quran-history-list">
+              <div style="font-size:11px;color:var(--text3);text-align:center;padding:16px;">No completed khatmas yet.<br/>You can do it! 🌸</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Completion banner (hidden until done) -->
+        <div id="quranCompletionBanner" style="display:none; flex-direction:column; align-items:center; gap:12px; background:linear-gradient(135deg,rgba(244,114,182,0.12),rgba(196,181,253,0.08),rgba(52,211,153,0.06)); border:1px solid rgba(244,114,182,0.3); border-radius:20px; padding:28px; margin-bottom:16px; text-align:center;">
+          <div style="font-size:48px; animation:heartBeat 1.5s ease-in-out infinite;">🌙✨</div>
+          <div style="font-family:var(--font-arabic);font-size:20px;color:var(--pink);direction:rtl;">ماشاء الله! أتممتِ ختمة كاملة 🎉</div>
+          <div style="font-size:13px;color:var(--text2);">May Allah accept your Khatma and make it a light for you 🤲</div>
+          <div style="font-family:var(--font-arabic);font-size:14px;color:var(--text3);direction:rtl;">اللهم تقبل منها وبارك لها في علمها ووقتها</div>
+        </div>
+
+        <!-- Surah list -->
+        <div class="quran-surah-section">
+          <div class="quran-surah-header">
+            <span>Surahs</span>
+            <div style="display:flex;gap:8px;">
+              <button class="quran-filter-btn active" data-filter="all" id="qfAll">All</button>
+              <button class="quran-filter-btn" data-filter="done" id="qfDone">Read ✓</button>
+              <button class="quran-filter-btn" data-filter="todo" id="qfTodo">Remaining</button>
+            </div>
+          </div>
+          <div class="quran-surah-grid" id="quranSurahGrid"></div>
+        </div>
+
+      </div>
+
+
+      <!-- RAMADAN PAGE 🌙 -->
+      <div class="page" id="page-ramadan">
+
+        <div class="page-header" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <h1 style="font-family:var(--font-arabic);font-size:22px;direction:rtl;">رمضان كريم 🌙</h1>
+            <p class="page-subtitle">Your spiritual companion for this blessed month</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" id="ramadanCity" placeholder="Your city (e.g. Marrakesh)" style="padding:7px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);width:180px;"/>
+            <button class="btn-primary" id="fetchPrayerTimes" style="font-size:11px;padding:7px 14px;">🕌 Get Prayer Times</button>
+          </div>
+        </div>
+
+        <!-- Prayer Times Bar -->
+        <div class="ramadan-prayer-row" id="ramadanPrayerRow">
+          <div class="prayer-card" id="pc-fajr"><div class="prayer-name">الفجر<br/><span>Fajr</span></div><div class="prayer-time" id="pt-fajr">--:--</div></div>
+          <div class="prayer-card" id="pc-sunrise"><div class="prayer-name">الشروق<br/><span>Sunrise</span></div><div class="prayer-time" id="pt-sunrise">--:--</div></div>
+          <div class="prayer-card" id="pc-dhuhr"><div class="prayer-name">الظهر<br/><span>Dhuhr</span></div><div class="prayer-time" id="pt-dhuhr">--:--</div></div>
+          <div class="prayer-card" id="pc-asr"><div class="prayer-name">العصر<br/><span>Asr</span></div><div class="prayer-time" id="pt-asr">--:--</div></div>
+          <div class="prayer-card" id="pc-maghrib"><div class="prayer-name">المغرب<br/><span>Maghrib</span></div><div class="prayer-time" id="pt-maghrib">--:--</div></div>
+          <div class="prayer-card" id="pc-isha"><div class="prayer-name">العشاء<br/><span>Isha</span></div><div class="prayer-time" id="pt-isha">--:--</div></div>
+          <div class="prayer-card next-prayer-card" id="pc-next"><div class="prayer-name">Next Prayer</div><div class="prayer-time" id="pt-next">--:--</div><div id="pt-countdown" style="font-size:10px;color:var(--text3);margin-top:2px;"></div></div>
+        </div>
+
+        <div class="ramadan-grid">
+
+          <!-- LEFT: Adhkar + Good Deeds -->
+          <div class="ramadan-col">
+
+            <!-- Morning Adhkar -->
+            <div class="ramadan-card">
+              <div class="ramadan-card-header">
+                <span>🌅 أذكار الصباح</span>
+                <span class="ramadan-badge" id="morningBadge">0/0</span>
+              </div>
+              <div class="adhkar-list" id="morningAdhkarList"></div>
+            </div>
+
+            <!-- Evening Adhkar -->
+            <div class="ramadan-card">
+              <div class="ramadan-card-header">
+                <span>🌆 أذكار المساء</span>
+                <span class="ramadan-badge" id="eveningBadge">0/0</span>
+              </div>
+              <div class="adhkar-list" id="eveningAdhkarList"></div>
+            </div>
+
+            <!-- Good Deeds Log -->
+            <div class="ramadan-card">
+              <div class="ramadan-card-header">
+                <span>💚 Good Deeds Today</span>
+                <span class="ramadan-badge" id="deedsBadge">0</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <input type="text" id="deedInput" placeholder="e.g. Helped my mom, gave sadaqah…" style="flex:1;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--font-body);"/>
+                <button class="btn-primary" id="addDeed" style="font-size:11px;padding:7px 12px;">+ Add</button>
+              </div>
+              <div class="deeds-list" id="deedsList"></div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT: Laylat al-Qadr + Hifz -->
+          <div class="ramadan-col">
+
+            <!-- Laylat al-Qadr — Last 10 Nights -->
+            <div class="ramadan-card">
+              <div class="ramadan-card-header">
+                <span>✨ Last 10 Nights — ليلة القدر</span>
+              </div>
+              <p style="font-size:11px;color:var(--text3);margin-bottom:12px;font-family:var(--font-arabic);direction:rtl;text-align:right;">لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ — القدر ٩٧:٣</p>
+              <div class="qadr-nights-grid" id="qadrNightsGrid"></div>
+            </div>
+
+            <!-- Hifz Tracker -->
+            <div class="ramadan-card">
+              <div class="ramadan-card-header">
+                <span>🧠 Hifz Tracker — حفظ القرآن</span>
+                <span class="ramadan-badge" id="hifzBadge">0 surahs</span>
+              </div>
+              <p style="font-size:11px;color:var(--text3);margin-bottom:12px;">Click a surah to mark it as memorized ✓</p>
+              <div class="hifz-grid" id="hifzGrid"></div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header"><h2 id="modalTitle">New Task</h2><button class="modal-close" id="closeModal">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" id="taskTitle" placeholder="What needs to be done?"/>
+        </div>
+<div class="form-group"><label>Notes</label><textarea id="taskNotes" placeholder="Extra details…" rows="2"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Priority</label>
+            <select id="taskPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+          </div>
+          <div class="form-group"><label>Due Date</label><input type="date" id="taskDueDate"/></div>
+          <div class="form-group"><label>Recurring</label>
+            <select id="taskRecurring"><option value="none">None</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label>Tags</label><input type="text" id="taskTags" placeholder="work, urgent, ideas"/></div>
       </div>
       <div class="modal-footer">
         <button class="btn-ghost" id="cancelModal">Cancel</button>
@@ -219,29 +682,64 @@
     </div>
   </div>
 
-  <!-- Add Category Modal -->
-  <div id="catModal" class="modal-overlay hidden">
+  <!-- Habit Modal -->
+  <div id="habitModal" class="modal-overlay hidden">
     <div class="modal modal-sm">
-      <div class="modal-header">
-        <h2>New Category</h2>
-        <button class="modal-close" id="closeCatModal">✕</button>
-      </div>
+      <div class="modal-header"><h2 id="habitModalTitle">New Habit</h2><button class="modal-close" id="closeHabitModal">✕</button></div>
       <div class="modal-body">
-        <div class="form-group">
-          <label>Category Name</label>
-          <input type="text" id="catName" placeholder="e.g. Work, Personal…" />
-        </div>
-        <div class="form-group">
-          <label>Color</label>
-          <div class="color-swatches" id="colorSwatches"></div>
-        </div>
+        <div class="form-group"><label>Habit Name *</label><input type="text" id="habitName" placeholder="e.g. Morning workout, Read 30min…"/></div>
+        <div class="form-group"><label>Icon (emoji)</label><input type="text" id="habitIcon" placeholder="🏃 💧 📚 🧘" maxlength="2"/></div>
+        <div class="form-group"><label>Color</label><div class="color-swatches" id="habitColorSwatches"></div></div>
       </div>
       <div class="modal-footer">
-        <button class="btn-ghost" id="cancelCatModal">Cancel</button>
-        <button class="btn-primary" id="saveCat">Create</button>
+        <button class="btn-ghost" id="cancelHabitModal">Cancel</button>
+        <button class="btn-primary" id="saveHabit">Save</button>
       </div>
     </div>
   </div>
+
+  <!-- Sleep Modal -->
+  <div id="sleepModal" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h2>Log Sleep</h2><button class="modal-close" id="closeSleepModal">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Date</label><input type="date" id="sleepDate"/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Bedtime</label><input type="time" id="sleepBedtime"/></div>
+          <div class="form-group"><label>Wake Time</label><input type="time" id="sleepWakeTime"/></div>
+        </div>
+        <div class="form-group"><label>Notes (optional)</label><input type="text" id="sleepNotes" placeholder="Deep sleep, woke up tired…"/></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelSleepModal">Cancel</button>
+        <button class="btn-primary" id="saveSleep">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h2>Settings</h2><button class="modal-close" id="closeSettings">✕</button></div>
+      <div class="modal-body">
+<div class="form-group">
+          <label>Iftar Time</label>
+          <input type="time" id="iftarTimeInput"/>
+          <span class="form-hint">Shows countdown on dashboard during Ramadan</span>
+        </div>
+        <div class="form-group"><label>Daily Water Target (glasses)</label><input type="number" id="waterTargetInput" min="4" max="20" value="8"/></div>
+        <div class="form-group"><label>Theme</label>
+          <select id="themeSelect"><option value="dark">Dark (Warm)</option><option value="light">Light</option></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelSettings">Cancel</button>
+        <button class="btn-primary" id="saveSettings">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script src="renderer.js"></script>
 </body>
