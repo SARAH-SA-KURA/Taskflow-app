@@ -21,7 +21,9 @@
       "main.js",
       "renderer.js",
       "index.html",
-      "styles.css"
+      "styles.css",
+      "modules/**/*.js",
+      "float.html"
     ],
     "win": {
       "target": "nsis"

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Focus Timer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 260px;
+      height: 80px;
+      overflow: hidden;
+      background: transparent;
+      -webkit-user-select: none;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .container {
+      width: 260px;
+      height: 80px;
+      background: rgba(10, 10, 10, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px;
+      -webkit-app-region: drag;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+      backdrop-filter: blur(20px);
+    }
+
+    /* Circular progress ring */
+    .ring-wrap {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      position: relative;
+    }
+    .ring-svg {
+      width: 48px;
+      height: 48px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255,255,255,0.06);
+      stroke-width: 3;
+    }
+    .ring-fill {
+      fill: none;
+      stroke: var(--ring-color, #d4607a);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 132;
+      stroke-dashoffset: 132;
+      transition: stroke-dashoffset 0.8s ease;
+    }
+    .ring-time {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      -webkit-app-region: drag;
+    }
+    .label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+    .label .dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #5adb5a;
+      margin-right: 4px;
+      animation: pulse 2s ease-in-out infinite;
+      vertical-align: middle;
+    }
+    .label.paused-label .dot {
+      background: #fbbf24;
+      animation: none;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .display {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f0f0f0;
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1;
+    }
+    .display.paused {
+      color: #666;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      -webkit-app-region: no-drag;
+    }
+    .btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+    .btn.pause-btn:hover {
+      background: rgba(251,191,36,0.15);
+      border-color: rgba(251,191,36,0.3);
+      color: #fbbf24;
+    }
+    .btn.stop-btn:hover {
+      background: rgba(248,113,113,0.15);
+      border-color: rgba(248,113,113,0.3);
+      color: #f87171;
+    }
+    .row { display: flex; gap: 4px; -webkit-app-region: no-drag; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 48 48">
+        <circle class="ring-bg" cx="24" cy="24" r="21"/>
+        <circle class="ring-fill" id="ringFill" cx="24" cy="24" r="21"/>
+      </svg>
+      <div class="ring-time" id="ringTime">0:00</div>
+    </div>
+    <div class="info">
+      <div class="label" id="label"><span class="dot"></span>FOCUS</div>
+      <div class="display" id="display">00:00:00</div>
+    </div>
+    <div class="controls">
+      <div class="row">
+        <button class="btn pause-btn" id="pauseBtn" title="Pause / Resume">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+          </svg>
+        </button>
+        <button class="btn stop-btn" id="stopBtn" title="End session">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="5" y="5" width="14" height="14" rx="2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="row">
+        <button class="btn" id="expandBtn" title="Open Focus page">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const display  = document.getElementById('display');
+    const label    = document.getElementById('label');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const ringFill = document.getElementById('ringFill');
+    const ringTime = document.getElementById('ringTime');
+    const circumference = 2 * Math.PI * 21; // ~132
+
+    ipcRenderer.on('timer-tick', (_, data) => {
+      display.textContent = data.time;
+
+      // Update ring progress (based on minutes elapsed, max 60 min cycle)
+      if (data.totalSeconds !== undefined) {
+        const mins = data.totalSeconds / 60;
+        const pct = Math.min(1, (mins % 60) / 60);
+        ringFill.style.strokeDashoffset = circumference * (1 - pct);
+        const m = Math.floor(mins);
+        ringTime.textContent = m >= 60 ? Math.floor(m/60) + 'h' : m + 'm';
+      }
+
+      if (data.paused) {
+        display.classList.add('paused');
+        label.innerHTML = '<span class="dot"></span>PAUSED';
+        label.classList.add('paused-label');
+        pauseBtn.title = 'Resume';
+        pauseBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+      } else {
+        display.classList.remove('paused');
+        label.innerHTML = '<span class="dot"></span>FOCUS';
+        label.classList.remove('paused-label');
+        pauseBtn.title = 'Pause';
+        pauseBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      }
+    });
+
+    pauseBtn.addEventListener('click', () => ipcRenderer.send('float-action', 'pause'));
+    document.getElementById('stopBtn').addEventListener('click', () => ipcRenderer.send('float-action', 'stop'));
+    document.getElementById('expandBtn').addEventListener('click', () => ipcRenderer.send('float-action', 'expand'));
+  </script>
+</body>
+</html>
