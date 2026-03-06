@@ -17,16 +17,16 @@
     .container {
       width: 260px;
       height: 80px;
-      background: rgba(10, 10, 10, 0.92);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
+      background: linear-gradient(135deg, #3d1a0e 0%, rgba(107,26,26,0.92) 100%);
+      border: 1px solid rgba(196,154,60,0.12);
+      border-radius: 18px;
       display: flex;
       align-items: center;
       gap: 14px;
       padding: 0 16px;
       -webkit-app-region: drag;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
-      backdrop-filter: blur(20px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(196,154,60,0.06), 0 0 60px rgba(107,26,26,0.2);
+      backdrop-filter: blur(24px);
     }
 
     /* Circular progress ring */
@@ -43,12 +43,12 @@
     }
     .ring-bg {
       fill: none;
-      stroke: rgba(255,255,255,0.06);
+      stroke: rgba(255,255,255,0.08);
       stroke-width: 3;
     }
     .ring-fill {
       fill: none;
-      stroke: var(--ring-color, #d4607a);
+      stroke: var(--ring-color, #c49a3c);
       stroke-width: 3;
       stroke-linecap: round;
       stroke-dasharray: 132;
@@ -123,9 +123,9 @@
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.04);
-      color: rgba(255,255,255,0.4);
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.5);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -133,19 +133,19 @@
       transition: all 0.15s ease;
     }
     .btn:hover {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.15);
-      color: #fff;
+      background: rgba(196,154,60,0.15);
+      border-color: rgba(196,154,60,0.3);
+      color: #c49a3c;
     }
     .btn.pause-btn:hover {
-      background: rgba(251,191,36,0.15);
-      border-color: rgba(251,191,36,0.3);
-      color: #fbbf24;
+      background: rgba(196,154,60,0.15);
+      border-color: rgba(196,154,60,0.3);
+      color: #c49a3c;
     }
     .btn.stop-btn:hover {
-      background: rgba(248,113,113,0.15);
-      border-color: rgba(248,113,113,0.3);
-      color: #f87171;
+      background: rgba(212,96,122,0.15);
+      border-color: rgba(212,96,122,0.3);
+      color: #d4607a;
     }
     .row { display: flex; gap: 4px; -webkit-app-region: no-drag; }
   </style>

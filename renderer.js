@@ -356,6 +356,10 @@ function navigateTo(page) {
       if (page !== 'focus' && focusInterval !== null) ft.classList.remove('hidden');
       else ft.classList.add('hidden');
     }
+    // Hide external float window when on focus page
+    if (page === 'focus' && ipcRenderer) {
+      ipcRenderer.send('destroy-float-window');
+    }
   }, currentPage ? 150 : 0);
 }
 // Expose navigateTo globally and override module version

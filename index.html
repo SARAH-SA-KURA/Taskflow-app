@@ -1273,16 +1273,19 @@
   <!-- Floating Mini Timer (shown when focus page is not active) -->
   <div id="floatTimer" class="float-timer hidden">
     <div class="float-timer-drag" id="floatTimerDrag">
-      <div class="float-timer-display" id="floatTimerDisplay">00:00:00</div>
+      <div style="display:flex;flex-direction:column;flex:1;">
+        <span class="float-timer-label">&#9679; Focus</span>
+        <div class="float-timer-display" id="floatTimerDisplay">00:00:00</div>
+      </div>
       <div class="float-timer-controls">
         <button class="float-btn" id="floatPauseBtn" title="Pause/Resume">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
         <button class="float-btn" id="floatStopBtn" title="End session">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="1"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="1"/></svg>
         </button>
         <button class="float-btn" id="floatExpandBtn" title="Go to Focus">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
         </button>
       </div>
     </div>
